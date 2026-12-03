@@ -44,11 +44,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_profiles : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_profiles : (
+        contains(["Standard_Akamai", "Standard_ChinaCdn", "Standard_Verizon", "Standard_Microsoft", "Premium_Verizon"], v.sku)
+      )
+    ])
+    error_message = "must be one of: Standard_Akamai, Standard_ChinaCdn, Standard_Verizon, Standard_Microsoft, Premium_Verizon"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_profiles : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
